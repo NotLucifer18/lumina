@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Analysis, AnalyzeResponse, PhotoSignals, Settings } from "@/lib/types";
-import { GENRES } from "@/lib/catalog";
-import { localVisionAnalysis } from "@/lib/localVision";
+import { AESTHETICS, GENRES } from "@/lib/catalog";
+import { localVisionAnalysis, preloadLocalVision } from "@/lib/localVision";
 
 function signalsFromImage(img: HTMLImageElement): PhotoSignals {
   const c = document.createElement("canvas"); c.width = c.height = 96;
@@ -40,8 +40,8 @@ const SAMPLES = [
   { name: "City night", color: "#274156", signals: { dominantColors: ["#16202b", "#274156", "#c9a86a"], brightness: .22, warmth: -.12, saturation: .38, contrast: .6 } },
   { name: "Beach day", color: "#5aa7c7", signals: { dominantColors: ["#9fd8e8", "#f2d492", "#ffffff"], brightness: .74, warmth: .04, saturation: .55, contrast: .35 } },
 ];
-const MOODS = ["auto", "calm", "joyful", "melancholic", "energetic", "romantic", "dreamy"];
-const LANGS = ["any", "english", "hindi", "tamil"];
+const MOODS = ["auto","calm","joyful","melancholic","energetic","romantic","dreamy","nostalgic","confident"];
+const LANGS = ["any","english","hindi","tamil","korean","japanese","urdu","instrumental"];
 const TONES = ["any", "minimal", "poetic", "playful"];
 
 function Group({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (v: string) => void }) {
@@ -67,7 +67,7 @@ export default function Home() {
   const [image, setImage] = useState<string | null>(null);
   const [vision, setVision] = useState<Analysis | null>(null);
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
-  const [settings, setSettings] = useState<Settings>({ language: "any", mood: "auto", genre: "any", tone: "any" });
+  const [settings, setSettings] = useState<Settings>({ language:"any",mood:"auto",genre:"any",tone:"any",discovery:"mixed",era:"any",aesthetic:"any",energy:"any",count:8 });
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState("");
   const [drag, setDrag] = useState(false);
@@ -76,6 +76,7 @@ export default function Home() {
   const [mode, setMode] = useState<"local" | "cloud">("local");
   const [modelPct, setModelPct] = useState<number | null>(null);
 
+  useEffect(() => { const t = setTimeout(() => preloadLocalVision().catch(() => {}), 1200); return () => clearTimeout(t); }, []);
   useEffect(() => {
     let live = true; setLoading(true);
     fetch("/api/analyze", {
@@ -126,8 +127,8 @@ export default function Home() {
         <p className="max-w-md text-[15px] leading-relaxed text-stone-700">
           <strong className="font-semibold text-stone-900">Private by default.</strong>{" "}
           {mode === "local"
-            ? "Your photo is read by an AI model running in this browser. It never leaves your device."
-            : "Cloud mode sends a small copy of your photo once, to be read. It is not stored."}
+            ? "On device: the AI runs in your browser. Your photo never leaves your phone. First use downloads the model once."
+            : "Cloud: a small copy of your photo is sent once to a bigger AI that reads it better. It is not stored or shown to anyone. Pick On device if you want zero upload."}
         </p>
         <div className="flex items-center gap-1 border border-stone-900 p-1" role="group" aria-label="Where the photo is read">
           {(["local", "cloud"] as const).map(m => (
@@ -196,7 +197,7 @@ export default function Home() {
                 </span>
                 <span className="text-[15px] text-stone-500">{a.tags.join(" · ")}</span>
               </div>
-              <p className="mt-4 text-sm text-stone-500">Energy {Math.round(a.energy * 100)} out of 100</p>
+              <p className="mt-4 text-sm text-stone-500">Energy {Math.round(a.energy * 100)}/100{a.emotion ? ` · ${a.emotion}` : ""}{a.aesthetic ? ` · ${a.aesthetic}` : ""}{a.light ? ` · ${a.light}` : ""}</p>
             </div>
           )}
 
@@ -207,6 +208,11 @@ export default function Home() {
               <Group label="Mood" value={settings.mood} options={MOODS} onChange={v => setSettings({ ...settings, mood: v as Settings["mood"] })} />
               <Group label="Genre" value={settings.genre} options={GENRES} onChange={v => setSettings({ ...settings, genre: v })} />
               <Group label="Caption tone" value={settings.tone} options={TONES} onChange={v => setSettings({ ...settings, tone: v as Settings["tone"] })} />
+              <Group label="Discovery" value={settings.discovery} options={["mixed","hidden","underrated","known","any"]} onChange={v => setSettings({ ...settings, discovery: v as Settings["discovery"] })} />
+              <Group label="Era" value={settings.era} options={["any","classic","2000s","2010s","recent"]} onChange={v => setSettings({ ...settings, era: v as Settings["era"] })} />
+              <Group label="Aesthetic" value={settings.aesthetic} options={AESTHETICS} onChange={v => setSettings({ ...settings, aesthetic: v })} />
+              <Group label="Energy" value={settings.energy} options={["any","low","medium","high"]} onChange={v => setSettings({ ...settings, energy: v as Settings["energy"] })} />
+              <Group label="How many songs" value={String(settings.count)} options={["5","8","12"]} onChange={v => setSettings({ ...settings, count: Number(v) })} />
             </div>
           </div>
         </section>
@@ -238,18 +244,19 @@ export default function Home() {
                     <span className={`serif text-lg ${i === picked ? "text-[#b4552d]" : "text-stone-400"}`}>{i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-[17px] ${i === picked ? "font-semibold" : ""}`}>{s.title}</span>
-                      <span className="block truncate text-sm text-stone-500">{s.artist} · {s.genre} · {s.language}</span>
+                      <span className="block truncate text-sm text-stone-500">{s.artist} · {s.genre} · {s.language} · {s.year}{s.fame < 0.45 ? " · hidden gem" : s.live ? " · live catalogue" : ""}</span><span className="mt-1 block text-[13px] leading-snug text-stone-500">{s.reason}</span>
                     </span>
                     <span className="shrink-0 text-sm font-semibold text-stone-700">{s.match}%</span>
                   </button>
                 </li>
               ))}
             </ol>
+            {song?.previewUrl && <audio key={song.previewUrl} controls preload="none" src={song.previewUrl} className="mt-5 w-full" />}
             {song && (
-              <a href={song.spotifyUrl} target="_blank" rel="noreferrer"
-                className="mt-5 block bg-stone-900 py-3.5 text-center font-semibold text-white transition hover:bg-[#b4552d]">
-                Open in Spotify
-              </a>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <a href={song.spotifyUrl} target="_blank" rel="noreferrer" className="bg-stone-900 py-3.5 text-center font-semibold text-white transition hover:bg-[#b4552d]">Spotify</a>
+                <a href={song.appleUrl ?? song.spotifyUrl} target="_blank" rel="noreferrer" className="border border-stone-900 py-3.5 text-center font-semibold transition hover:bg-stone-100">Apple Music</a>
+              </div>
             )}
           </section>
 

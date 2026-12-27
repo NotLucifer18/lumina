@@ -8,9 +8,10 @@ Add a photo and Lumina looks at it — the place, the light, the feeling — the
 
 - **Private by default** — real AI vision runs on your device: CLIP (`Xenova/clip-vit-base-patch32`, quantized, via Transformers.js) reads the photo's scene and mood in the browser. The model downloads once and is cached; your photo never leaves the device.
 - **Cloud toggle** — optionally, a free cloud vision model (Vaaya Gemma 4 26B, image input, no card; Gemini free tier as an alternative) reads a small copy of the photo once. Set `VAAYA_API_KEY` or `GEMINI_API_KEY` server-side (see `.env.example`). Without a key, cloud mode falls back to colour, light and contrast.
-- **Song matching** — ranked songs with a match percentage across English, Hindi and Tamil, filtered by language and genre.
+- **Song matching** — 131 curated songs (many hidden gems: Lana, Mitski, Prateek Kuhad, Sid Sriram, city-pop, classics) plus live iTunes catalogue search (real tracks, previews, artwork; Spotify search too when credentials are set). Ranked on mood, scene, aesthetic, light, energy, era and fame, with a plain reason per song.
+- **Deeper reading** — on-device CLIP checks mood (incl. nostalgic/confident), scene, aesthetic and light with ensemble prompts, blended with colour/contrast signals. Cloud prompt returns the same rich fields.
 - **Captions** — short, non-corny lines in minimal, poetic and playful tones, one-tap copy.
-- **Settings** — language, mood override, genre and caption tone, updating results instantly.
+- **Settings** — language (English/Hindi/Tamil/Korean/Japanese/Urdu/instrumental), mood, genre, discovery (hidden/underrated/known), era, aesthetic, energy, count and caption tone.
 - **Story preview** — your photo, caption and chosen song composed as a 9:16 draft.
 - **Spotify-ready** — set `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` for live Spotify results; without them the curated catalogue is used. See `.env.example`.
 

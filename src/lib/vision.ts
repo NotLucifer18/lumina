@@ -1,6 +1,6 @@
 import type { Analysis, Mood, PhotoSignals } from "./types";
 
-const MOODS: Mood[] = ["calm", "joyful", "melancholic", "energetic", "romantic", "dreamy"];
+const MOODS: Mood[] = ["calm","joyful","melancholic","energetic","romantic","dreamy","nostalgic","confident"];
 
 /**
  * Real vision, free tiers only (no card):
@@ -39,7 +39,7 @@ export async function visionAnalysis(
 
   const prompt = `Look at this photo and judge what song should play under it on a story/reel.
 Reply with ONLY a JSON object, no markdown:
-{"mood":"calm|joyful|melancholic|energetic|romantic|dreamy","scene":"2-5 words naming the place/moment","energy":0.0-1.0,"tags":["3-5 short tags about subject, light, feeling"],"reason":"one plain sentence on why this mood fits what is actually in the photo"}
+{"mood":"calm|joyful|melancholic|energetic|romantic|dreamy|nostalgic|confident","scene":"2-5 words","sceneKey":"sunset|city-night|city|beach|mountains|cafe|portrait|rain|party|home|road|school|wedding|garden|snow|food","emotion":"primary plus undertone","aesthetic":"soft-dark|golden|film|vintage|neon|soft|ethereal|americana|cinematic|bedroom-pop","light":"golden hour|night|soft daylight|hard daylight|rainy grey|indoor warm","subject":"who/what, no identification","eraFeel":"classic|2000s|2010s|recent","energy":0.0-1.0,"tags":["4-6 tags"],"reason":"one plain sentence"}
 Judge the subject, expression, setting and light — not just colours. Do not identify people.`;
 
   for (const p of providers) {
@@ -72,7 +72,9 @@ Judge the subject, expression, setting and light — not just colours. Do not id
         mood: j.mood,
         scene: String(j.scene || "this moment").slice(0, 60),
         energy: Math.min(1, Math.max(0.05, Number(j.energy) || 0.5)),
-        tags: Array.isArray(j.tags) ? j.tags.map(String).slice(0, 5) : [j.mood],
+        sceneKey: String(j.sceneKey || ""), emotion: String(j.emotion || j.mood), aesthetic: String(j.aesthetic || "soft"),
+        light: String(j.light || ""), subject: String(j.subject || ""), eraFeel: j.eraFeel,
+        tags: Array.isArray(j.tags) ? j.tags.map(String).slice(0, 6) : [j.mood],
         reason: String(j.reason || "").slice(0, 240),
         palette: signals.dominantColors.slice(0, 5),
         source: "vision",
