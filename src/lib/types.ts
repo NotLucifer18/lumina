@@ -1,24 +1,16 @@
 export type Mood = "calm" | "joyful" | "melancholic" | "energetic" | "romantic" | "dreamy";
 export type Language = "any" | "english" | "hindi" | "tamil";
+export type CaptionTone = "any" | "minimal" | "poetic" | "playful";
+export interface Settings { language: Language; mood: Mood | "auto"; genre: string; tone: CaptionTone; }
 export interface PhotoSignals {
-  dominantColors: string[];
-  brightness: number; // 0..1
-  warmth: number; // -1 cool .. 1 warm
-  saturation: number; // 0..1
-  fileName?: string;
+  dominantColors: string[]; brightness: number; warmth: number; saturation: number;
+  contrast?: number; fileName?: string;
 }
-export interface Analysis {
-  mood: Mood;
-  scene: string;
-  energy: number; // 0..1
-  tags: string[];
-  reason: string;
-  source: "mock-heuristic" | "vision-ai";
-}
+export interface Analysis { mood: Mood; scene: string; energy: number; tags: string[]; reason: string; palette: string[]; }
 export interface Song {
   title: string; artist: string; language: Exclude<Language, "any">;
-  moods: Mood[]; energy: number; genre: string; reason: string;
+  moods: Mood[]; energy: number; genre: string; reason: string; match: number;
   spotifyUrl: string; previewUrl?: string | null; image?: string | null;
 }
-export interface Caption { tone: "minimal" | "poetic" | "playful"; text: string; }
+export interface Caption { tone: Exclude<CaptionTone, "any">; text: string; }
 export interface AnalyzeResponse { analysis: Analysis; songs: Song[]; captions: Caption[]; }

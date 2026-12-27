@@ -35,7 +35,7 @@ export async function spotifySongs(a: Analysis, language: Language): Promise<Son
     artist: tr.artists.map((x: any) => x.name).join(", "),
     language: language === "any" ? "english" : language,
     moods: [a.mood], energy: a.energy, genre: "spotify",
-    reason: `Live Spotify match for ${a.mood} / ${a.scene}.`,
+    match: 90, reason: `Live Spotify match for ${a.mood} / ${a.scene}.`,
     spotifyUrl: tr.external_urls.spotify,
     previewUrl: tr.preview_url ?? null,
     image: tr.album?.images?.[0]?.url ?? null,

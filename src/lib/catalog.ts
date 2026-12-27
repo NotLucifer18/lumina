@@ -1,28 +1,38 @@
 import type { Song } from "./types";
-// Curated fallback catalogue. Real Spotify results replace/augment this
-// when SPOTIFY_CLIENT_ID/SECRET are set (see src/lib/spotify.ts).
-const q = (title: string, artist: string) =>
-  `https://open.spotify.com/search/${encodeURIComponent(`${title} ${artist}`)}`;
-const s = (title: string, artist: string, language: Song["language"], moods: Song["moods"], energy: number, genre: string): Song => ({
-  title, artist, language, moods, energy, genre, reason: "", spotifyUrl: q(title, artist),
-});
-export const CATALOG: Song[] = [
-  s("Golden Hour", "JVKE", "english", ["romantic", "dreamy", "calm"], 0.45, "pop"),
-  s("Sunset Lover", "Petit Biscuit", "english", ["dreamy", "calm"], 0.35, "electronic"),
-  s("Perfect", "Ed Sheeran", "english", ["romantic", "calm"], 0.3, "acoustic"),
-  s("Levitating", "Dua Lipa", "english", ["joyful", "energetic"], 0.85, "pop"),
-  s("Blinding Lights", "The Weeknd", "english", ["energetic", "joyful"], 0.9, "synth-pop"),
-  s("Someone Like You", "Adele", "english", ["melancholic", "calm"], 0.25, "soul"),
-  s("Lovely", "Billie Eilish, Khalid", "english", ["melancholic", "dreamy"], 0.3, "alt-pop"),
-  s("Midnight City", "M83", "english", ["dreamy", "energetic"], 0.75, "electronic"),
-  s("Kesariya", "Arijit Singh", "hindi", ["romantic", "dreamy"], 0.45, "bollywood"),
-  s("Tum Hi Ho", "Arijit Singh", "hindi", ["romantic", "melancholic"], 0.3, "bollywood"),
-  s("Ilahi", "Arijit Singh", "hindi", ["joyful", "energetic"], 0.7, "bollywood"),
-  s("Agar Tum Saath Ho", "Alka Yagnik, Arijit Singh", "hindi", ["melancholic", "romantic"], 0.3, "bollywood"),
-  s("Kar Gayi Chull", "Badshah, Neha Kakkar", "hindi", ["joyful", "energetic"], 0.95, "bollywood"),
-  s("Vaathi Coming", "Anirudh Ravichander", "tamil", ["energetic", "joyful"], 0.95, "kollywood"),
-  s("Munbe Vaa", "Shreya Ghoshal, Naresh Iyer", "tamil", ["romantic", "dreamy"], 0.4, "kollywood"),
-  s("Kanave Kanave", "Anirudh Ravichander", "tamil", ["melancholic", "dreamy"], 0.3, "kollywood"),
-  s("Aalaporan Tamizhan", "A. R. Rahman", "tamil", ["energetic", "joyful"], 0.85, "kollywood"),
-  s("Enna Solla Pogirai", "Shankar Mahadevan", "tamil", ["romantic", "calm"], 0.4, "kollywood"),
+const q=(t:string,a:string)=>`https://open.spotify.com/search/${encodeURIComponent(`${t} ${a}`)}`;
+const s=(title:string,artist:string,language:Song["language"],moods:string,energy:number,genre:string):Song=>({title,artist,language,moods:moods.split(" ") as Song["moods"],energy,genre,reason:"",match:0,spotifyUrl:q(title,artist)});
+export const GENRES=["any","pop","acoustic","electronic","indie","alt","soul","bollywood","kollywood"];
+export const CATALOG:Song[]=[
+ s("Golden Hour","JVKE","english","romantic dreamy calm",0.45,"pop"),
+ s("Sunset Lover","Petit Biscuit","english","dreamy calm",0.35,"electronic"),
+ s("Perfect","Ed Sheeran","english","romantic calm",0.3,"acoustic"),
+ s("Levitating","Dua Lipa","english","joyful energetic",0.85,"pop"),
+ s("Blinding Lights","The Weeknd","english","energetic joyful",0.9,"pop"),
+ s("Someone Like You","Adele","english","melancholic calm",0.25,"soul"),
+ s("Lovely","Billie Eilish, Khalid","english","melancholic dreamy",0.3,"alt"),
+ s("Midnight City","M83","english","dreamy energetic",0.75,"electronic"),
+ s("Espresso","Sabrina Carpenter","english","joyful energetic",0.8,"pop"),
+ s("Birds of a Feather","Billie Eilish","english","romantic dreamy",0.4,"alt"),
+ s("Die With A Smile","Lady Gaga, Bruno Mars","english","romantic calm",0.45,"pop"),
+ s("Ocean Eyes","Billie Eilish","english","dreamy melancholic",0.3,"alt"),
+ s("Heat Waves","Glass Animals","english","dreamy calm joyful",0.55,"indie"),
+ s("As It Was","Harry Styles","english","joyful energetic",0.75,"pop"),
+ s("Photograph","Ed Sheeran","english","melancholic romantic calm",0.3,"acoustic"),
+ s("A Sky Full of Stars","Coldplay","english","joyful energetic dreamy",0.8,"indie"),
+ s("Kesariya","Arijit Singh","hindi","romantic dreamy",0.45,"bollywood"),
+ s("Tum Hi Ho","Arijit Singh","hindi","romantic melancholic",0.3,"bollywood"),
+ s("Ilahi","Arijit Singh","hindi","joyful energetic",0.7,"bollywood"),
+ s("Agar Tum Saath Ho","Alka Yagnik, Arijit Singh","hindi","melancholic romantic",0.3,"bollywood"),
+ s("Kar Gayi Chull","Badshah, Neha Kakkar","hindi","joyful energetic",0.95,"bollywood"),
+ s("Raataan Lambiyan","Jubin Nautiyal, Asees Kaur","hindi","romantic joyful",0.55,"bollywood"),
+ s("Channa Mereya","Arijit Singh","hindi","melancholic romantic",0.35,"bollywood"),
+ s("Gallan Goodiyaan","Shankar Mahadevan","hindi","joyful energetic",0.9,"bollywood"),
+ s("Vaathi Coming","Anirudh Ravichander","tamil","energetic joyful",0.95,"kollywood"),
+ s("Munbe Vaa","Shreya Ghoshal, Naresh Iyer","tamil","romantic dreamy",0.4,"kollywood"),
+ s("Kanave Kanave","Anirudh Ravichander","tamil","melancholic dreamy",0.3,"kollywood"),
+ s("Aalaporan Tamizhan","A. R. Rahman","tamil","energetic joyful",0.85,"kollywood"),
+ s("Enna Solla Pogirai","Shankar Mahadevan","tamil","romantic calm",0.4,"kollywood"),
+ s("Arabic Kuthu","Anirudh Ravichander, Jonita Gandhi","tamil","energetic joyful",0.95,"kollywood"),
+ s("Nee Singam Dhan","Sid Sriram","tamil","calm dreamy",0.35,"kollywood"),
+ s("Un Vizhigalil","Anirudh Ravichander","tamil","romantic dreamy calm",0.4,"kollywood"),
 ];
