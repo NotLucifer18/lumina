@@ -23,3 +23,13 @@ body{text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent;o
 @keyframes pulse-soft{0%,100%{opacity:.45}50%{opacity:.9}}
 .skeleton{animation:pulse-soft 1.2s ease-in-out infinite;background:#e9e2d6}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rise,.skeleton{animation:none}}
+
+/* Android / mobile hardening */
+html,body{max-width:100%;overflow-x:clip}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100dvh}
+img,video,audio,canvas,svg{max-width:100%}
+button{font:inherit}
+.page-shell{padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right))}
+@media (min-width:640px){.page-shell{padding-left:max(2.5rem,env(safe-area-inset-left));padding-right:max(2.5rem,env(safe-area-inset-right))}}
+.chip-row{max-width:100%;overscroll-behavior-x:contain}
