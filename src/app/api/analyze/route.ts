@@ -21,6 +21,6 @@ export async function POST(req: Request) {
   ]);
   const pool = [...CATALOG, ...live, ...spot];
   return NextResponse.json({ analysis, songs: rankSongs(analysis, settings, pool),
-    captions: captionsFor(analysis.mood, settings.tone), settings,
+    captions: captionsFor(analysis.mood, settings.tone, settings.seed ?? 0), settings,
     catalogue: { curated: CATALOG.length, live: live.length + spot.length } });
 }

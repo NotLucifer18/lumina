@@ -6,7 +6,9 @@ import { localVisionAnalysis, preloadLocalVision } from "@/lib/localVision";
 
 function signalsFromImage(img: HTMLImageElement): PhotoSignals {
   const c = document.createElement("canvas"); c.width = c.height = 96;
-  const ctx = c.getContext("2d")!; ctx.drawImage(img, 0, 0, 96, 96);
+  const ctx = c.getContext("2d")!;
+  const side = Math.min(img.naturalWidth, img.naturalHeight);
+  ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 96, 96);
   const d = ctx.getImageData(0, 0, 96, 96).data;
   let r = 0, g = 0, b = 0, bright = 0, sat = 0, n = 0;
   const lum: number[] = []; const buckets = new Map<string, number>();
@@ -27,7 +29,7 @@ function signalsFromImage(img: HTMLImageElement): PhotoSignals {
 
 /** Downscaled copy for the vision model — keeps requests small and fast. */
 function visionCopy(img: HTMLImageElement): string {
-  const scale = Math.min(1, 640 / Math.max(img.naturalWidth, img.naturalHeight));
+  const scale = Math.min(1, 512 / Math.max(img.naturalWidth, img.naturalHeight));
   const c = document.createElement("canvas");
   c.width = Math.round(img.naturalWidth * scale);
   c.height = Math.round(img.naturalHeight * scale);
@@ -48,10 +50,10 @@ function Group({ label, value, options, onChange }: { label: string; value: stri
   return (
     <div>
       <p className="label">{label}</p>
-      <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5">
+      <div className="chip-row -mx-1 mt-2 flex gap-1 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
         {options.map(o => (
           <button key={o} onClick={() => onChange(o)}
-            className={`pb-0.5 text-[15px] capitalize transition ${value === o
+            className={`min-h-11 shrink-0 whitespace-nowrap px-2.5 py-2 text-[15px] capitalize transition sm:min-h-0 sm:px-1 ${value === o
               ? "font-semibold text-stone-900 underline decoration-[#b4552d] decoration-2 underline-offset-4"
               : "text-stone-500 hover:text-stone-900"}`}>{o}</button>
         ))}
@@ -75,6 +77,9 @@ export default function Home() {
   const [picked, setPicked] = useState(0);
   const [mode, setMode] = useState<"local" | "cloud">("local");
   const [modelPct, setModelPct] = useState<number | null>(null);
+  const [seed, setSeed] = useState(0);
+  const seenRef = useRef<string[]>([]);
+  useEffect(() => { try { seenRef.current = JSON.parse(localStorage.getItem("lumina-seen") ?? "[]"); } catch {} }, []);
 
   useEffect(() => { const t = setTimeout(() => preloadLocalVision().catch(() => {}), 1200); return () => clearTimeout(t); }, []);
   useEffect(() => {
@@ -82,22 +87,31 @@ export default function Home() {
     let live = true; setLoading(true);
     fetch("/api/analyze", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ signals, settings, image: mode === "cloud" ? image : null, analysis: vision }),
+      body: JSON.stringify({ signals, settings: { ...settings, seed, exclude: seenRef.current }, image: mode === "cloud" ? image : null, analysis: vision }),
     })
       .then(r => r.json())
       .then(j => {
         if (!live) return;
         setResult(j); setPicked(0);
+        if (Array.isArray(j.songs)) {
+          const clean = (v: string) => v.toLowerCase()
+            .replace(/\b(remaster(ed)?|sped up|slowed|reverb|live|acoustic|version|edit|mix)\b/g, " ")
+            .replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+          const keys = j.songs.map((x: { title: string; artist: string }) =>
+            `${clean(x.title)}|${clean(x.artist.split(/,|&| feat\.? | ft\.? /i)[0])}`);
+          seenRef.current = [...keys, ...seenRef.current.filter(k => !keys.includes(k))].slice(0, 48);
+          try { localStorage.setItem("lumina-seen", JSON.stringify(seenRef.current)); } catch {}
+        }
         if (j.analysis?.source === "vision") setVision(prev => prev?.mood === j.analysis.mood && prev?.scene === j.analysis.scene ? prev : j.analysis);
         if (image) setImage(null); // photo sent once; settings reuse the reading
       })
       .finally(() => live && setLoading(false));
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signals, settings, vision]);
+  }, [signals, settings, vision, seed]);
 
   function onFile(file: File) {
-    const url = URL.createObjectURL(file); setPreview(url); setVision(null);
+    const url = URL.createObjectURL(file); setPreview(url); setVision(null); setSeed(s => s + 1);
     const img = new Image();
     img.onload = async () => {
       const sig = { ...signalsFromImage(img), fileName: file.name };
@@ -118,7 +132,7 @@ export default function Home() {
   const a = result?.analysis;
 
   return (
-    <main className="mx-auto max-w-5xl px-6 pb-20 pt-10 sm:px-10">
+    <main className="mx-auto w-full max-w-5xl px-5 pb-16 pt-8 sm:px-10 sm:pb-20 sm:pt-10">
       <nav className="flex items-baseline justify-between border-b border-stone-900 pb-4">
         <span className="serif text-[28px] font-semibold tracking-tight">Lumina</span>
         <span className="text-sm text-stone-500">A Morningstar project</span>
@@ -145,7 +159,7 @@ export default function Home() {
       )}
 
       <header className="fade-up max-w-2xl pt-14">
-        <h1 className="serif text-5xl leading-[1.08] tracking-tight sm:text-[64px]">
+        <h1 className="serif text-[42px] leading-[1.08] tracking-tight sm:text-[64px]">
           Your photo already<br />knows its song.
         </h1>
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-600">
@@ -154,8 +168,8 @@ export default function Home() {
         </p>
       </header>
 
-      <div className="fade-up mt-14 grid gap-14 lg:grid-cols-[1fr_340px]">
-        <section>
+      <div className="fade-up mt-10 flex flex-col gap-12 sm:mt-14 lg:grid lg:grid-cols-[1fr_340px] lg:gap-14">
+        <section className="order-1 min-w-0">
           <div onClick={() => input.current?.click()}
             onDragOver={e => { e.preventDefault(); setDrag(true); }}
             onDragLeave={() => setDrag(false)}
@@ -202,7 +216,9 @@ export default function Home() {
             </div>
           )}
 
-          <div className="mt-12 border-t border-stone-300 pt-8">
+        </section>
+
+        <div className="order-3 min-w-0 border-t border-stone-300 pt-8 lg:col-start-1">
             <h2 className="serif text-2xl">Settings</h2>
             <div className="mt-6 grid gap-7 sm:grid-cols-2">
               <Group label="Language" value={settings.language} options={LANGS} onChange={v => setSettings({ ...settings, language: v as Settings["language"] })} />
@@ -215,10 +231,9 @@ export default function Home() {
               <Group label="Energy" value={settings.energy} options={["any","low","medium","high"]} onChange={v => setSettings({ ...settings, energy: v as Settings["energy"] })} />
               <Group label="How many songs" value={String(settings.count)} options={["5","8","12"]} onChange={v => setSettings({ ...settings, count: Number(v) })} />
             </div>
-          </div>
-        </section>
+        </div>
 
-        <aside>
+        <aside className="order-2 min-w-0 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-start">
           <div className="relative mx-auto w-full max-w-[320px]">
             <div className="relative flex aspect-[9/16] flex-col justify-between p-6 text-white" style={{ background: sampleColor }}>
               {preview && <img src={preview} alt="" className="absolute inset-0 h-full w-full object-cover" />}
@@ -237,12 +252,20 @@ export default function Home() {
           </div>
 
           <section className="mt-12">
-            <h2 className="serif border-b border-stone-900 pb-3 text-2xl">Songs for this photo</h2>{!result && <p className="py-6 text-[15px] leading-relaxed text-stone-500">Add a photo first — songs appear here after Lumina reads it. Nothing is picked before you choose.</p>}
+            <div className="flex items-baseline justify-between gap-3 border-b border-stone-900 pb-3">
+              <h2 className="serif text-2xl">Songs for this photo</h2>
+              {result && <button onClick={() => setSeed(s => s + 1)} disabled={loading}
+                className="min-h-11 shrink-0 px-2 text-sm font-semibold text-stone-700 underline decoration-[#b4552d] decoration-2 underline-offset-4 disabled:opacity-40 sm:min-h-0">
+                Different ones</button>}
+            </div>
+            {loading && <div className="space-y-3 py-5" aria-label="Finding songs">{[0,1,2].map(i => <div key={i} className="skeleton h-14 w-full" />)}</div>}{!result && <p className="py-6 text-[15px] leading-relaxed text-stone-500">Add a photo first — songs appear here after Lumina reads it. Nothing is picked before you choose.</p>}
             <ol>
               {result?.songs.map((s, i) => (
-                <li key={s.title + s.artist} className="border-b border-stone-200">
+                <li key={s.title + s.artist} className="rise border-b border-stone-200" style={{ animationDelay: `${i * 45}ms` }}>
                   <button onClick={() => setPicked(i)} className="flex w-full items-baseline gap-4 py-4 text-left">
-                    <span className={`serif text-lg ${i === picked ? "text-[#b4552d]" : "text-stone-400"}`}>{i + 1}</span>
+                    {s.image
+                      ? <img src={s.image} alt="" loading="lazy" className="h-11 w-11 shrink-0 object-cover" />
+                      : <span className={`serif w-11 shrink-0 text-center text-lg ${i === picked ? "text-[#b4552d]" : "text-stone-400"}`}>{i + 1}</span>}
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-[17px] ${i === picked ? "font-semibold" : ""}`}>{s.title}</span>
                       <span className="block truncate text-sm text-stone-500">{s.artist} · {s.genre} · {s.language} · {s.year}{s.fame < 0.45 ? " · hidden gem" : s.live ? " · live catalogue" : ""}</span><span className="mt-1 block text-[13px] leading-snug text-stone-500">{s.reason}</span>

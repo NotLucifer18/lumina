@@ -11,3 +11,15 @@ body{background:#f7f3ec;color:#1c1917;font-family:ui-sans-system,system-ui,-appl
 button{transition:color .25s ease,background-color .25s ease,border-color .25s ease,transform .25s ease}
 button:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.fade-up{animation:none}button{transition:none}}
+
+html{scroll-behavior:smooth}
+body{text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+.chip-row{scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.chip-row::-webkit-scrollbar{display:none}
+.chip-row>*{scroll-snap-align:start}
+:focus-visible{outline:2px solid #b4552d;outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rise{animation:rise .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes pulse-soft{0%,100%{opacity:.45}50%{opacity:.9}}
+.skeleton{animation:pulse-soft 1.2s ease-in-out infinite;background:#e9e2d6}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rise,.skeleton{animation:none}}
