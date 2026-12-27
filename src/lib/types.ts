@@ -9,4 +9,4 @@ export interface PhotoSignals{dominantColors:string[];brightness:number;warmth:n
 export interface Analysis{mood:Mood;scene:string;sceneKey?:string;emotion?:string;aesthetic?:string;setting?:string;light?:string;subject?:string;eraFeel?:Exclude<Era,"any">;undertone?:Mood;energy:number;tags:string[];reason:string;palette:string[];source?:"vision"|"colour";confidence?:number}
 export interface Song{title:string;artist:string;language:Exclude<Language,"any">;moods:Mood[];energy:number;genre:string;scenes:string[];aesthetics:string[];era:Exclude<Era,"any">;fame:number;year:number;note:string;reason:string;match:number;spotifyUrl:string;appleUrl?:string;previewUrl?:string|null;image?:string|null;live?:boolean}
 export interface Caption{tone:Exclude<CaptionTone,"any">;text:string}
-export interface AnalyzeResponse{analysis:Analysis;songs:Song[];captions:Caption[]}
+export interface AnalyzeResponse{analysis:Analysis;songs:Song[];captions:Caption[];catalogue?:{curated:number;live:number}}

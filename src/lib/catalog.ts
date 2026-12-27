@@ -1,9 +1,8 @@
 import type { Song } from "./types";
+export { GENRES, AESTHETICS } from "./options";
 const q=(t:string,a:string)=>`https://open.spotify.com/search/${encodeURIComponent(`${t} ${a}`)}`;
 type R=[string,string,Song["language"],string,number,string,string,string,number,number,string];
 const s=(r:R):Song=>({title:r[0],artist:r[1],language:r[2],moods:r[3].split(" ") as Song["moods"],energy:r[4],genre:r[5],scenes:r[6].split(" "),aesthetics:r[7].split(" "),year:r[8],fame:r[9],note:r[10],era:r[8]<2000?"classic":r[8]<2010?"2000s":r[8]<2020?"2010s":"recent",reason:"",match:0,spotifyUrl:q(r[0],r[1])});
-export const GENRES=["any","phonk","hip-hop","rap","trap","r&b","lofi","indie","alt","dream-pop","folk","soul","pop","electronic","edm","house","techno","dubstep","jazz","blues","funk","disco","rock","metal","punk","country","reggae","afrobeats","latin","anime","k-pop","j-pop","bollywood","kollywood","tollywood","mollywood","punjabi-pop","classic","city-pop","sufi","classical","instrumental"];
-export const AESTHETICS=["any","soft-dark","film","vintage","cinematic","soft","golden","neon","americana","ethereal","bedroom-pop","retro"];
 const ROWS:R[]=
 [
  [

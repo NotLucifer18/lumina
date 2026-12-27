@@ -86,9 +86,15 @@ export function preloadLocalVision(onProgress?: (pct: number) => void) {
       env.allowLocalModels = false;
       const clf = await pipeline("zero-shot-image-classification", "Xenova/clip-vit-base-patch32", {
         dtype: "q8",
-        progress_callback: (p: { status?: string; progress?: number }) => {
-          if (p.status === "progress" && typeof p.progress === "number") onProgress?.(Math.round(p.progress));
-        },
+        progress_callback: (() => {
+          let best = 0;
+          return (p: { status?: string; progress?: number }) => {
+            if (p.status === "progress" && typeof p.progress === "number") {
+              best = Math.max(best, Math.round(p.progress));
+              onProgress?.(best);
+            }
+          };
+        })(),
       });
       return clf as unknown as Clf;
     })();

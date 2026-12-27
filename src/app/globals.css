@@ -33,3 +33,11 @@ button{font:inherit}
 .page-shell{padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right))}
 @media (min-width:640px){.page-shell{padding-left:max(2.5rem,env(safe-area-inset-left));padding-right:max(2.5rem,env(safe-area-inset-right))}}
 .chip-row{max-width:100%;overscroll-behavior-x:contain}
+
+/* Polish pass */
+button{cursor:pointer}
+button:disabled{cursor:default}
+a{text-underline-offset:3px}
+.chip-row{mask-image:linear-gradient(to right,black calc(100% - 28px),transparent)}
+@media (min-width:640px){.chip-row{mask-image:none}}
+::selection{background:#b4552d;color:#fff}

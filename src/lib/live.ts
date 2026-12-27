@@ -38,15 +38,16 @@ function queries(a: Analysis, s: Settings): string[] {
 const JUNK = /\b(karaoke|tribute|made famous|cover version|ringtone|instrumental version|backing track)\b/i;
 async function itunes(q: string, a: Analysis, s: Settings): Promise<Song[]> {
   const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=25&country=IN`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(5000), next: { revalidate: 86400 } } as RequestInit);
+  const res = await fetch(url, { signal: AbortSignal.timeout(4000), next: { revalidate: 86400 } } as RequestInit);
   if (!res.ok) return [];
   const j = await res.json();
-  return (j.results ?? [])
-    .filter((r: any) => r.trackName && r.artistName && !JUNK.test(`${r.trackName} ${r.collectionName ?? ""}`))
-    .map((r: any, i: number): Song => {
+  interface Row { trackName?: string; artistName?: string; collectionName?: string; releaseDate?: string; primaryGenreName?: string; trackViewUrl?: string; previewUrl?: string; artworkUrl100?: string }
+  return ((j.results ?? []) as Row[])
+    .filter(r => r.trackName && r.artistName && !JUNK.test(`${r.trackName} ${r.collectionName ?? ""}`))
+    .map((r, i): Song => {
       const year = Number(String(r.releaseDate ?? "").slice(0, 4)) || 2020;
       return {
-        title: r.trackName, artist: r.artistName,
+        title: r.trackName!, artist: r.artistName!,
         language: (s.language === "any" ? "english" : s.language) as Song["language"],
         moods: [a.mood], energy: a.energy,
         genre: s.genre !== "any" ? s.genre : String(r.primaryGenreName ?? "music").toLowerCase(),
@@ -71,6 +72,7 @@ export async function liveSongs(a: Analysis, s: Settings): Promise<Song[]> {
     const seen = new Set<string>();
     const songs = all.filter(x => { const k = songKey(x); if (seen.has(k)) return false; seen.add(k); return true; });
     cache.set(key, { at: Date.now(), songs });
+    if (cache.size > 64) { const oldest = [...cache].sort((x, y) => x[1].at - y[1].at)[0]; if (oldest) cache.delete(oldest[0]); }
     return songs;
   } catch { return []; }
 }
