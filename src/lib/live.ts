@@ -1,6 +1,6 @@
 import type { Analysis, Settings, Song } from "./types";
 const cache=new Map<string,{at:number;songs:Song[]}>();
-const LANGQ:Record<string,string>={english:"",hindi:"hindi",tamil:"tamil",korean:"korean",japanese:"japanese city pop",urdu:"urdu",instrumental:"instrumental piano",any:""};
+const LANGQ:Record<string,string>={english:"",hindi:"hindi",tamil:"tamil",telugu:"telugu",malayalam:"malayalam",kannada:"kannada",punjabi:"punjabi",bengali:"bengali",marathi:"marathi",urdu:"urdu",korean:"korean",japanese:"japanese",spanish:"spanish",french:"french",arabic:"arabic",russian:"russian",portuguese:"portuguese",italian:"italian",german:"german",chinese:"chinese",instrumental:"instrumental",any:""};
 function queries(a:Analysis,s:Settings):string[]{
  const lang=LANGQ[s.language]??"";
  const genre=s.genre!=="any"?s.genre:(a.aesthetic==="soft-dark"?"dream pop":a.mood==="nostalgic"?"indie folk":"indie");

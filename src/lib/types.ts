@@ -1,5 +1,5 @@
 export type Mood="calm"|"joyful"|"melancholic"|"energetic"|"romantic"|"dreamy"|"nostalgic"|"confident";
-export type Language="any"|"english"|"hindi"|"tamil"|"korean"|"japanese"|"urdu"|"instrumental";
+export type Language="any"|"english"|"hindi"|"tamil"|"telugu"|"malayalam"|"kannada"|"punjabi"|"bengali"|"marathi"|"urdu"|"korean"|"japanese"|"spanish"|"french"|"arabic"|"russian"|"portuguese"|"italian"|"german"|"chinese"|"instrumental";
 export type CaptionTone="any"|"minimal"|"poetic"|"playful";
 export type Discovery="any"|"hidden"|"underrated"|"known"|"mixed";
 export type Era="any"|"classic"|"2000s"|"2010s"|"recent";

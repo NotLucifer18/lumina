@@ -2,7 +2,7 @@ import type { Song } from "./types";
 const q=(t:string,a:string)=>`https://open.spotify.com/search/${encodeURIComponent(`${t} ${a}`)}`;
 type R=[string,string,Song["language"],string,number,string,string,string,number,number,string];
 const s=(r:R):Song=>({title:r[0],artist:r[1],language:r[2],moods:r[3].split(" ") as Song["moods"],energy:r[4],genre:r[5],scenes:r[6].split(" "),aesthetics:r[7].split(" "),year:r[8],fame:r[9],note:r[10],era:r[8]<2000?"classic":r[8]<2010?"2000s":r[8]<2020?"2010s":"recent",reason:"",match:0,spotifyUrl:q(r[0],r[1])});
-export const GENRES=["any","indie","alt","dream-pop","folk","soul","pop","electronic","bollywood","kollywood","classic","city-pop","sufi","rock","classical"];
+export const GENRES=["any","phonk","hip-hop","rap","trap","r&b","lofi","indie","alt","dream-pop","folk","soul","pop","electronic","edm","house","techno","dubstep","jazz","blues","funk","disco","rock","metal","punk","country","reggae","afrobeats","latin","anime","k-pop","j-pop","bollywood","kollywood","tollywood","mollywood","punjabi-pop","classic","city-pop","sufi","classical","instrumental"];
 export const AESTHETICS=["any","soft-dark","film","vintage","cinematic","soft","golden","neon","americana","ethereal","bedroom-pop","retro"];
 const ROWS:R[]=
 [
@@ -1708,6 +1708,14 @@ const ROWS:R[]=
   2000,
   0.45,
   "my friend, my love"
- ]
+ ],
+["Murder In My Mind","Kordhell","instrumental","energetic confident",.92,"phonk","city-night street portrait","soft-dark neon",2022,.55,"drift phonk staple"],
+["NEON BLADE","MoonDeity","instrumental","energetic confident",.9,"phonk","city-night street","neon soft-dark",2022,.5,"neon night drive"],
+["RAVE","Dxrk ダーク","instrumental","energetic confident",.95,"phonk","street city-night","neon",2022,.48,"hard phonk"],
+["Close Eyes","DVRST","russian","energetic melancholic",.88,"phonk","city-night portrait","soft-dark",2021,.52,"russian phonk"],
+["Metamorphosis","INTERWORLD","instrumental","energetic confident",.93,"phonk","street gym portrait","neon",2022,.6,"gym phonk"],
+["Why Not","Ghostface Playa","instrumental","energetic confident",.9,"phonk","street city-night","neon",2022,.45,"cowbell phonk"],
+["Sahara","Hensonn","instrumental","energetic confident",.91,"phonk","desert road street","golden",2022,.5,"desert drift"],
+["Override","KSLV Noh","instrumental","energetic confident",.89,"phonk","city-night street","soft-dark",2022,.42,"dark phonk"],
 ];
 export const CATALOG:Song[]=ROWS.map(s);

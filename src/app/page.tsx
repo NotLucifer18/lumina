@@ -41,7 +41,7 @@ const SAMPLES = [
   { name: "Beach day", color: "#5aa7c7", signals: { dominantColors: ["#9fd8e8", "#f2d492", "#ffffff"], brightness: .74, warmth: .04, saturation: .55, contrast: .35 } },
 ];
 const MOODS = ["auto","calm","joyful","melancholic","energetic","romantic","dreamy","nostalgic","confident"];
-const LANGS = ["any","english","hindi","tamil","korean","japanese","urdu","instrumental"];
+const LANGS = ["any","english","hindi","tamil","telugu","malayalam","kannada","punjabi","bengali","marathi","urdu","korean","japanese","spanish","french","arabic","russian","portuguese","italian","german","chinese","instrumental"];
 const TONES = ["any", "minimal", "poetic", "playful"];
 
 function Group({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (v: string) => void }) {
@@ -63,7 +63,7 @@ function Group({ label, value, options, onChange }: { label: string; value: stri
 export default function Home() {
   const [preview, setPreview] = useState<string | null>(null);
   const [sampleColor, setSampleColor] = useState(SAMPLES[0].color);
-  const [signals, setSignals] = useState<PhotoSignals>(SAMPLES[0].signals);
+  const [signals, setSignals] = useState<PhotoSignals | null>(null);
   const [image, setImage] = useState<string | null>(null);
   const [vision, setVision] = useState<Analysis | null>(null);
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
@@ -78,6 +78,7 @@ export default function Home() {
 
   useEffect(() => { const t = setTimeout(() => preloadLocalVision().catch(() => {}), 1200); return () => clearTimeout(t); }, []);
   useEffect(() => {
+    if (!signals) { setResult(null); return; }
     let live = true; setLoading(true);
     fetch("/api/analyze", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -223,7 +224,7 @@ export default function Home() {
               {preview && <img src={preview} alt="" className="absolute inset-0 h-full w-full object-cover" />}
               <p className="relative text-sm font-semibold tracking-wide">Lumina</p>
               <div className="relative bg-black/45 p-4">
-                <p className="serif text-2xl leading-snug">{caption?.text ?? "…"}</p>
+                <p className="serif text-2xl leading-snug">{caption?.text ?? "Your story draft"}</p>
                 {song && (
                   <a href={song.spotifyUrl} target="_blank" rel="noreferrer" className="mt-3 block border-t border-white/30 pt-3">
                     <span className="block font-semibold">{song.title}</span>
@@ -236,7 +237,7 @@ export default function Home() {
           </div>
 
           <section className="mt-12">
-            <h2 className="serif border-b border-stone-900 pb-3 text-2xl">Songs for this photo</h2>
+            <h2 className="serif border-b border-stone-900 pb-3 text-2xl">Songs for this photo</h2>{!result && <p className="py-6 text-[15px] leading-relaxed text-stone-500">Add a photo first — songs appear here after Lumina reads it. Nothing is picked before you choose.</p>}
             <ol>
               {result?.songs.map((s, i) => (
                 <li key={s.title + s.artist} className="border-b border-stone-200">
@@ -261,7 +262,7 @@ export default function Home() {
           </section>
 
           <section className="mt-12">
-            <h2 className="serif border-b border-stone-900 pb-3 text-2xl">Captions</h2>
+            <h2 className="serif border-b border-stone-900 pb-3 text-2xl">Captions</h2>{!result && <p className="py-6 text-[15px] text-stone-500">Captions come with your photo.</p>}
             <ul>
               {result?.captions.map(c => (
                 <li key={c.text} className="flex items-baseline justify-between gap-4 border-b border-stone-200 py-4">
