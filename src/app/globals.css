@@ -1,3 +1,12 @@
 @import "tailwindcss";
-:root { color-scheme: dark; }
-body { background: #0b0714; color: #f5f0ff; font-family: system-ui, sans-serif; }
+:root { color-scheme: light; }
+body {
+  background:
+    radial-gradient(60rem 40rem at 15% -10%, #ffe3ec 0%, transparent 60%),
+    radial-gradient(50rem 36rem at 90% 0%, #e3e0ff 0%, transparent 55%),
+    radial-gradient(46rem 34rem at 50% 110%, #fff1d6 0%, transparent 60%),
+    linear-gradient(180deg, #fffaf5, #fdf4ff);
+  color: #3d2c4e;
+  font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+  min-height: 100vh;
+}

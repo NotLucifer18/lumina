@@ -29,11 +29,22 @@ API: `POST /api/analyze { signals, language }`, `GET /api/songs`.
 - [x] Photo upload + vibe tags + top-5 songs + captions + language filter
 - [ ] Vision-AI mood/scene detection
 - [ ] Live Spotify previews (keys ready, see `.env.example`)
-- [ ] Story-style preview card, save/history
+- [x] Story-style preview card
+- [ ] Save/history
 - [ ] Video/reel audio, direct posting, taste profile, trip playlists
 
 ## Stack
 
 Next.js + React + TypeScript + Tailwind CSS · Spotify API · vision AI (planned) · Vercel (planned)
 
-Submission text: [`docs/SUBMISSION.md`](docs/SUBMISSION.md)
+## Screenshots
+
+| Home | Result | Story draft |
+|---|---|---|
+| ![Home](docs/screenshots/01-home.png) | ![Result](docs/screenshots/02-result.png) | ![Story](docs/screenshots/03-story-preview.png) |
+
+Submission text: [`docs/SUBMISSION.md`](docs/SUBMISSION.md) · Pitch: [`docs/PITCH.md`](docs/PITCH.md)
+
+## Deploy (Vercel, free Hobby — no card)
+
+Connect this repo in Vercel → framework Next.js → deploy. No env vars needed for mock mode; add `SPOTIFY_CLIENT_ID`/`SPOTIFY_CLIENT_SECRET` for live Spotify.

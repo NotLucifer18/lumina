@@ -65,25 +65,25 @@ export default function Home() {
   return (
     <main className="mx-auto max-w-3xl px-5 py-10">
       <header className="text-center">
-        <h1 className="text-5xl font-bold tracking-tight">✨ Lumina</h1>
-        <p className="mt-3 text-lg text-purple-200">Your photo already knows its song. Lumina finds it.</p>
-        <p className="mt-1 text-sm text-purple-300/70">Upload a photo → mood tags → perfect song + caption for your story / reel.</p>
+        <h1 className="bg-gradient-to-r from-rose-500 via-purple-500 to-indigo-500 bg-clip-text text-6xl font-extrabold tracking-tight text-transparent">✨ Lumina</h1>
+        <p className="mt-3 text-lg text-purple-700">Your photo already knows its song. Lumina finds it.</p>
+        <p className="mt-1 text-sm text-purple-500/80">Upload a photo → mood tags → perfect song + caption for your story / reel.</p>
       </header>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
         {(["any", "english", "hindi", "tamil"] as Language[]).map((l) => (
           <button key={l} onClick={() => setLanguage(l)}
-            className={`rounded-full px-4 py-1.5 text-sm capitalize ${language === l ? "bg-purple-500 text-white" : "bg-white/10 text-purple-100"}`}>{l}</button>
+            className={`rounded-full px-4 py-1.5 text-sm capitalize ${language === l ? "bg-purple-500 text-white shadow-md shadow-purple-300" : "bg-white/70 text-purple-700 shadow-sm"}`}>{l}</button>
         ))}
       </div>
 
       <button onClick={() => input.current?.click()}
-        className="mt-6 w-full rounded-3xl border-2 border-dashed border-purple-400/50 bg-white/5 px-6 py-10 text-center hover:bg-white/10">
+        className="mt-6 w-full rounded-3xl border-2 border-dashed border-purple-300 bg-white/60 shadow-lg shadow-purple-100 px-6 py-10 text-center hover:bg-white/90">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={preview} alt="Your photo" className="mx-auto max-h-80 rounded-2xl object-contain" />
         ) : (<><span className="text-4xl">📸</span><p className="mt-2 font-medium">Tap to upload a photo</p>
-          <p className="text-sm text-purple-300/70">Sunset, selfie, café, trip — anything you would post.</p></>)}
+          <p className="text-sm text-purple-500/80">Sunset, selfie, café, trip — anything you would post.</p></>)}
       </button>
       <input ref={input} type="file" accept="image/*" className="hidden"
         onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
@@ -96,27 +96,41 @@ export default function Home() {
         ))}
       </div>
 
-      {loading && <p className="mt-8 text-center text-purple-200">Reading your photo…</p>}
+      {loading && <p className="mt-8 text-center text-purple-700">Reading your photo…</p>}
 
       {result && !loading && (
         <section className="mt-10 space-y-8">
-          <div className="rounded-3xl bg-white/5 p-5">
-            <h2 className="text-sm uppercase tracking-widest text-purple-300">Vibe detected</h2>
+          <div className="rounded-3xl bg-white/70 p-5 shadow-lg shadow-purple-100 backdrop-blur">
+            <h2 className="text-sm uppercase tracking-widest text-purple-500">Vibe detected</h2>
             <p className="mt-2 text-2xl font-semibold capitalize">{result.analysis.mood} · {result.analysis.scene}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {result.analysis.tags.map((t) => <span key={t} className="rounded-full bg-purple-500/20 px-3 py-1 text-sm">{t}</span>)}
+              {result.analysis.tags.map((t) => <span key={t} className="rounded-full bg-purple-100 text-purple-700 px-3 py-1 text-sm">{t}</span>)}
             </div>
-            <p className="mt-3 text-sm text-purple-200/80">{result.analysis.reason}</p>
+            <p className="mt-3 text-sm text-purple-700/80">{result.analysis.reason}</p>
           </div>
+
+          {result.songs[0] && result.captions[0] && (
+            <div className="mx-auto w-64 overflow-hidden rounded-[2rem] shadow-2xl shadow-purple-300">
+              <div className="relative flex aspect-[9/16] flex-col justify-between p-5 text-white"
+                style={{ background: preview ? undefined : "linear-gradient(165deg,#ff9a56,#ff5e7a,#6a4cff)" }}>
+                {preview && <img src={preview} alt="" className="absolute inset-0 -z-0 h-full w-full object-cover" />}
+                <p className="relative text-xs uppercase tracking-widest opacity-90">✨ Lumina story draft</p>
+                <div className="relative">
+                  <p className="text-lg font-semibold leading-snug">{result.captions[0].text}</p>
+                  <p className="mt-3 rounded-full bg-black/35 px-3 py-1.5 text-sm">🎵 {result.songs[0].title} — {result.songs[0].artist}</p>
+                </div>
+              </div>
+            </div>
+          )}
 
           <div>
             <h2 className="text-xl font-semibold">🎵 Songs for this photo</h2>
             <ul className="mt-3 space-y-3">
               {result.songs.map((song) => (
-                <li key={song.title + song.artist} className="flex items-center justify-between gap-4 rounded-2xl bg-white/5 p-4">
+                <li key={song.title + song.artist} className="flex items-center justify-between gap-4 rounded-2xl bg-white/70 p-4 shadow-md shadow-purple-100">
                   <div>
-                    <p className="font-medium">{song.title} <span className="text-purple-300">— {song.artist}</span></p>
-                    <p className="text-sm text-purple-200/70">{song.reason}</p>
+                    <p className="font-medium">{song.title} <span className="text-purple-500">— {song.artist}</span></p>
+                    <p className="text-sm text-purple-700/70">{song.reason}</p>
                     {song.previewUrl && <audio controls src={song.previewUrl} className="mt-2 h-8" />}
                   </div>
                   <a href={song.spotifyUrl} target="_blank" rel="noreferrer"
@@ -130,9 +144,9 @@ export default function Home() {
             <h2 className="text-xl font-semibold">✍️ Captions</h2>
             <ul className="mt-3 space-y-3">
               {result.captions.map((cap) => (
-                <li key={cap.text} className="flex items-center justify-between gap-4 rounded-2xl bg-white/5 p-4">
-                  <p><span className="mr-2 rounded-full bg-white/10 px-2 py-0.5 text-xs capitalize">{cap.tone}</span>{cap.text}</p>
-                  <button className="shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-sm"
+                <li key={cap.text} className="flex items-center justify-between gap-4 rounded-2xl bg-white/70 p-4 shadow-md shadow-purple-100">
+                  <p><span className="mr-2 rounded-full bg-purple-100 text-purple-700 px-2 py-0.5 text-xs capitalize">{cap.tone}</span>{cap.text}</p>
+                  <button className="shrink-0 rounded-full bg-purple-100 text-purple-700 px-3 py-1.5 text-sm"
                     onClick={() => { navigator.clipboard.writeText(cap.text); setCopied(cap.text); }}>
                     {copied === cap.text ? "Copied ✓" : "Copy"}</button>
                 </li>
@@ -141,7 +155,7 @@ export default function Home() {
           </div>
         </section>
       )}
-      <footer className="mt-14 text-center text-xs text-purple-300/50">Lumina · HackSprint 3.0 · Open Innovation · Morningstar</footer>
+      <footer className="mt-14 text-center text-xs text-purple-400/80">Lumina · HackSprint 3.0 · Open Innovation · Morningstar</footer>
     </main>
   );
 }
