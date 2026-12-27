@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Analysis, AnalyzeResponse, PhotoSignals, Settings } from "@/lib/types";
 import { GENRES } from "@/lib/catalog";
+import { localVisionAnalysis } from "@/lib/localVision";
 
 function signalsFromImage(img: HTMLImageElement): PhotoSignals {
   const c = document.createElement("canvas"); c.width = c.height = 96;
@@ -72,29 +73,41 @@ export default function Home() {
   const [drag, setDrag] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const [picked, setPicked] = useState(0);
+  const [mode, setMode] = useState<"local" | "cloud">("local");
+  const [modelPct, setModelPct] = useState<number | null>(null);
 
   useEffect(() => {
     let live = true; setLoading(true);
     fetch("/api/analyze", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ signals, settings, image, analysis: vision }),
+      body: JSON.stringify({ signals, settings, image: mode === "cloud" ? image : null, analysis: vision }),
     })
       .then(r => r.json())
       .then(j => {
         if (!live) return;
         setResult(j); setPicked(0);
-        if (j.analysis?.source === "vision") setVision(j.analysis);
+        if (j.analysis?.source === "vision") setVision(prev => prev?.mood === j.analysis.mood && prev?.scene === j.analysis.scene ? prev : j.analysis);
         if (image) setImage(null); // photo sent once; settings reuse the reading
       })
       .finally(() => live && setLoading(false));
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signals, settings]);
+  }, [signals, settings, vision]);
 
   function onFile(file: File) {
     const url = URL.createObjectURL(file); setPreview(url); setVision(null);
     const img = new Image();
-    img.onload = () => { setImage(visionCopy(img)); setSignals({ ...signalsFromImage(img), fileName: file.name }); };
+    img.onload = async () => {
+      const sig = { ...signalsFromImage(img), fileName: file.name };
+      const copy = visionCopy(img);
+      setImage(copy); setSignals(sig);
+      if (mode === "local") {
+        setLoading(true); setModelPct(0);
+        try { setVision(await localVisionAnalysis(copy, sig, setModelPct)); }
+        catch { setVision(null); }
+        setModelPct(null); setLoading(false);
+      }
+    };
     img.src = url;
   }
 
@@ -109,7 +122,27 @@ export default function Home() {
         <span className="text-sm text-stone-500">A Morningstar project</span>
       </nav>
 
-      <header className="max-w-2xl pt-14">
+      <div className="fade-up mt-6 flex flex-wrap items-center justify-between gap-4 border border-stone-300 bg-[#fffdf8] px-5 py-4">
+        <p className="max-w-md text-[15px] leading-relaxed text-stone-700">
+          <strong className="font-semibold text-stone-900">Private by default.</strong>{" "}
+          {mode === "local"
+            ? "Your photo is read by an AI model running in this browser. It never leaves your device."
+            : "Cloud mode sends a small copy of your photo once, to be read. It is not stored."}
+        </p>
+        <div className="flex items-center gap-1 border border-stone-900 p-1" role="group" aria-label="Where the photo is read">
+          {(["local", "cloud"] as const).map(m => (
+            <button key={m} onClick={() => setMode(m)}
+              className={`px-4 py-2 text-sm font-semibold capitalize transition-all duration-300 ${mode === m ? "bg-stone-900 text-white" : "text-stone-600 hover:text-stone-900"}`}>
+              {m === "local" ? "On device" : "Cloud"}
+            </button>
+          ))}
+        </div>
+      </div>
+      {modelPct !== null && (
+        <p className="mt-3 text-sm text-stone-500">Loading the on-device model, once only — {modelPct}%</p>
+      )}
+
+      <header className="fade-up max-w-2xl pt-14">
         <h1 className="serif text-5xl leading-[1.08] tracking-tight sm:text-[64px]">
           Your photo already<br />knows its song.
         </h1>
@@ -119,7 +152,7 @@ export default function Home() {
         </p>
       </header>
 
-      <div className="mt-14 grid gap-14 lg:grid-cols-[1fr_340px]">
+      <div className="fade-up mt-14 grid gap-14 lg:grid-cols-[1fr_340px]">
         <section>
           <div onClick={() => input.current?.click()}
             onDragOver={e => { e.preventDefault(); setDrag(true); }}
@@ -151,7 +184,7 @@ export default function Home() {
 
           {a && (
             <div className="mt-12 border-t border-stone-300 pt-8">
-              <p className="label">{a.source === "vision" ? "What Lumina sees" : "The reading"}{loading && " — reading…"}</p>
+              <p className="label">{a.source === "vision" ? (mode === "local" ? "What Lumina sees — on your device" : "What Lumina sees") : "The reading"}{loading && " — reading…"}</p>
               <p className="serif mt-3 text-4xl capitalize leading-tight">
                 {a.mood}<span className="text-stone-400">, </span>
                 <span className="text-stone-600">{a.scene}</span>
@@ -242,7 +275,7 @@ export default function Home() {
 
       <footer className="mt-20 flex flex-wrap justify-between gap-3 border-t border-stone-300 pt-6 text-sm text-stone-500">
         <span>Lumina — a Morningstar project</span>
-        <span>Your photo is read once, to find its song. It is not stored.</span>
+        <span>{mode === "local" ? "On-device mode: your photo never leaves this browser." : "Cloud mode: a small copy is read once and not stored."}</span>
       </footer>
     </main>
   );
