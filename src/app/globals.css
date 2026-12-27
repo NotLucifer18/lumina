@@ -1,6 +1,7 @@
 @import "tailwindcss";
 :root{color-scheme:light}
 *{box-sizing:border-box}
-body{background:#faf7f1;color:#211d19;font-family:Inter,ui-sans-system,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-.serif{font-family:Georgia,"Times New Roman",serif}
-::selection{background:#f3d9c8}
+body{background:#f7f3ec;color:#1c1917;font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+.serif{font-family:Georgia,"Iowan Old Style","Times New Roman",serif}
+.label{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#a39a8f}
+::selection{background:#e8d5c4}

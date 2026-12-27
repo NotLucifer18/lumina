@@ -6,7 +6,7 @@ export interface PhotoSignals {
   dominantColors: string[]; brightness: number; warmth: number; saturation: number;
   contrast?: number; fileName?: string;
 }
-export interface Analysis { mood: Mood; scene: string; energy: number; tags: string[]; reason: string; palette: string[]; }
+export interface Analysis { mood: Mood; scene: string; energy: number; tags: string[]; reason: string; palette: string[]; source?: "vision" | "colour"; }
 export interface Song {
   title: string; artist: string; language: Exclude<Language, "any">;
   moods: Mood[]; energy: number; genre: string; reason: string; match: number;

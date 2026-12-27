@@ -16,7 +16,7 @@ export function analyzeSignals(sig: PhotoSignals, moodOverride: Mood | "auto" = 
   const tags = [mood, scene, w > 0.2 ? "warm tones" : w < -0.1 ? "cool tones" : "neutral tones",
     b > 0.62 ? "bright" : b < 0.32 ? "moody light" : "soft light",
     s > 0.5 ? "vivid colour" : s < 0.28 ? "muted colour" : "balanced colour"];
-  return { mood, scene, energy, tags, palette: sig.dominantColors.slice(0, 5),
+  return { mood, scene, energy, tags, source: "colour", palette: sig.dominantColors.slice(0, 5),
     reason: `This frame reads ${tags[2]}, ${tags[3]} and ${tags[4]} — a ${mood} track will sit naturally under it.` };
 }
 
