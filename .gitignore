@@ -7,3 +7,8 @@ out/
 .DS_Store
 next-env.d.ts
 tsconfig.tsbuildinfo
+ml/images/
+ml/scene.parquet
+ml/embeddings.json
+ml/pylibs/
+ml/tmp/

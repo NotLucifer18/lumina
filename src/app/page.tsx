@@ -30,14 +30,22 @@ function signalsFromSource(src: Source): PhotoSignals {
   };
 }
 
-/** Downscaled copy for the vision model — keeps requests small and fast. */
-function visionCopy(src: Source): string {
-  const scale = Math.min(1, 512 / Math.max(src.width, src.height));
-  const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(src.width * scale));
-  c.height = Math.max(1, Math.round(src.height * scale));
-  c.getContext("2d")!.drawImage(src, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.72);
+/** Copies for the vision model. CLIP centre-crops to a square, which used
+ * to cut faces/subjects at the edge of portrait photos out of the reading.
+ * View 1 letterboxes the whole photo into a square (nothing cropped);
+ * view 2 is the centre crop at full detail. The model averages both. */
+function visionViews(src: Source): string[] {
+  const S = 512;
+  const letter = document.createElement("canvas"); letter.width = letter.height = S;
+  const lctx = letter.getContext("2d")!;
+  lctx.fillStyle = "#808080"; lctx.fillRect(0, 0, S, S);
+  const scale = Math.min(S / src.width, S / src.height);
+  const w = Math.round(src.width * scale), h = Math.round(src.height * scale);
+  lctx.drawImage(src, (S - w) / 2, (S - h) / 2, w, h);
+  const crop = document.createElement("canvas"); crop.width = crop.height = S;
+  const side = Math.min(src.width, src.height);
+  crop.getContext("2d")!.drawImage(src, (src.width - side) / 2, (src.height - side) / 2, side, side, 0, 0, S, S);
+  return [letter.toDataURL("image/jpeg", 0.8), crop.toDataURL("image/jpeg", 0.8)];
 }
 
 /** Preview at story size, not full camera resolution — kinder to Android. */
@@ -99,6 +107,7 @@ export default function Home() {
   const input = useRef<HTMLInputElement>(null);
   const seenRef = useRef<string[]>([]);
   const copyRef = useRef<string | null>(null); // small copy, memory only, for mode switches
+  const viewsRef = useRef<string[] | null>(null); // letterbox + centre crop for on-device reading
   const previewUrlRef = useRef<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const hydrated = useRef(false);
@@ -135,7 +144,7 @@ export default function Home() {
     return () => clearTimeout(t);
   }, []);
 
-  const runLocalVision = useCallback(async (copy: string, sig: PhotoSignals) => {
+  const runLocalVision = useCallback(async (copy: string | string[], sig: PhotoSignals) => {
     setReading(true); setModelPct(0);
     try { setVision(await localVisionAnalysis(copy, sig, setModelPct)); }
     catch { setVision(null); /* colour reading still gives songs */ }
@@ -205,11 +214,12 @@ export default function Home() {
     const url = blob ? URL.createObjectURL(blob) : URL.createObjectURL(file);
     previewUrlRef.current = url; setPreview(url);
     const sig = { ...signalsFromSource(src), fileName: file.name };
-    copyRef.current = visionCopy(src);
+    viewsRef.current = visionViews(src);
+    copyRef.current = viewsRef.current[0];
     (src as ImageBitmap).close?.();
     setVision(null); setResult(null); setPicked(0); setCaptionIdx(0); setSeed(s => s + 1);
     setSignals(sig);
-    if (mode === "local") void runLocalVision(copyRef.current, sig);
+    if (mode === "local") void runLocalVision(viewsRef.current, sig);
     else setSendImage(true);
   }
 
@@ -219,14 +229,14 @@ export default function Home() {
     // Re-read the same photo the new way, so the toggle actually does something.
     if (signals && copyRef.current) {
       setVision(null);
-      if (m === "local") void runLocalVision(copyRef.current, signals);
+      if (m === "local") void runLocalVision(viewsRef.current ?? copyRef.current, signals);
       else setSendImage(true);
     }
   }
 
   function clearPhoto() {
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-    previewUrlRef.current = null; copyRef.current = null;
+    previewUrlRef.current = null; copyRef.current = null; viewsRef.current = null;
     setPreview(null); setSignals(null); setVision(null); setResult(null); setError(null);
     audioRef.current?.pause(); setPlaying(null);
     if (input.current) input.current.value = "";
